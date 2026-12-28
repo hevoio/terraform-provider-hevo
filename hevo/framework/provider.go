@@ -163,6 +163,12 @@ func (p *hevoProvider) Resources(_ context.Context) []func() resource.Resource {
 		resources.Pipeline,
 		resources.PipelineObjects,
 		resources.PipelineState,
+		resources.GitSSHKey,
+		resources.TransformationProject,
+		resources.TransformationEnvironment,
+		resources.TransformationEnvironmentVariable,
+		resources.TransformationJob,
+		resources.TransformationJobState,
 	}
 }
 
@@ -176,6 +182,16 @@ func (p *hevoProvider) DataSources(_ context.Context) []func() datasource.DataSo
 		datasources.Pipelines,
 		datasources.PipelineJobs,
 		datasources.PipelineObjects,
+		datasources.GitAccounts,
+		datasources.TransformationProject,
+		datasources.TransformationProjects,
+		datasources.TransformationEnvironment,
+		datasources.TransformationEnvironments,
+		datasources.TransformationEnvironmentVariables,
+		datasources.TransformationEnvironmentVariable,
+		datasources.TransformationJob,
+		datasources.TransformationJobs,
+		datasources.TransformationJobRuns,
 	}
 }
 

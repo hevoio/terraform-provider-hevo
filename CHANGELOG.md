@@ -6,6 +6,35 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+#### Resources
+
+- `hevo_transformation_project`: a dbt project in a GitHub repository, or in any Git repository
+  Hevo clones over SSH. Changing `git_provider`, `repo_url` or `account_id` replaces it.
+- `hevo_git_ssh_key`: the SSH key a Git Clone project reads its repository with. Destroying it
+  only removes it from state: Hevo deletes the key with its project.
+- `hevo_transformation_environment`: a project's environment: Destination, schema and branch.
+- `hevo_transformation_environment_variable`: a dbt variable with a project default and
+  per-environment values. Values are sensitive; masked `DBT_ENV_SECRET_` values keep the
+  configured value.
+- `hevo_transformation_job`: a DEPLOY, CI or MERGE job and its trigger. The provider waits for
+  Hevo to set the job up, retries while it is busy, and waits for a deleted job to be gone.
+- `hevo_transformation_job_state`: enables (`paused = false`) or pauses a job.
+
+#### Data sources
+
+- `hevo_git_accounts`, `hevo_transformation_project(s)`, `hevo_transformation_environment(s)`,
+  `hevo_transformation_environment_variable(s)`, `hevo_transformation_job(s)` and
+  `hevo_transformation_job_runs`.
+
+#### Behavior
+
+- Plan-time checks on Transformation jobs: the trigger and settings each job type takes, the one
+  field each schedule type takes, and the dbt commands Hevo runs (skipped with
+  `skip_plan_time_validation`). `dbt deps` is rejected, since Hevo runs it first, and left out of
+  what the provider reads back.
+
 ## [1.0.0] - 2026-11-05
 
 First release. Manages Hevo Destinations, Pipelines and the objects each Pipeline replicates.

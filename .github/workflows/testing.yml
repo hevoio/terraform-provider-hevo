@@ -33,6 +33,7 @@ jobs:
           HEVO_E2E_DESTINATION: ${{ secrets.HEVO_E2E_DESTINATION }}
           HEVO_E2E_PIPELINE: ${{ secrets.HEVO_E2E_PIPELINE }}
           HEVO_E2E_OBJECTS: ${{ secrets.HEVO_E2E_OBJECTS }}
+          HEVO_E2E_TRANSFORMATION: ${{ secrets.HEVO_E2E_TRANSFORMATION }}
         run: go test -race -shuffle=on -timeout 60m ./...
       - name: Docs are current
         run: |

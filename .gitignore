@@ -46,3 +46,7 @@ terraform.rc
 /terraform-provider-hevo
 /dist/
 /bin/
+
+# Local Go workspace
+go.work
+go.work.sum

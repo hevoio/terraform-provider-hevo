@@ -11,6 +11,9 @@ import (
 	"github.com/hevoio/hevo-go-sdk/destinations"
 	httputils "github.com/hevoio/hevo-go-sdk/http_utils"
 	"github.com/hevoio/hevo-go-sdk/pipelines"
+	transformationenvironments "github.com/hevoio/hevo-go-sdk/transformation_environments"
+	transformationjobs "github.com/hevoio/hevo-go-sdk/transformation_jobs"
+	transformationprojects "github.com/hevoio/hevo-go-sdk/transformation_projects"
 )
 
 // CreateRecoveryWait bounds the search for a resource that a failed create may still have made.
@@ -73,6 +76,90 @@ func FindCreatedDestination(ctx context.Context, client *hevo.Client, name strin
 
 		return page.Data, page.ListResponse, err
 	}, func(d destinations.DestinationDetails) string { return d.Name })
+}
+
+// FindCreatedTransformationProject looks a Transformation project up by its name, which is unique
+// in a team, until it appears or ctx ends.
+//
+//nolint:dupl // the same lookup over a different list call and type
+func FindCreatedTransformationProject(
+	ctx context.Context,
+	client *hevo.Client,
+	name string,
+) (transformationprojects.Project, bool) {
+	return findCreated(ctx, name, func(ctx context.Context, cursor *string) ([]transformationprojects.Project, common.ListResponse, error) {
+		call := client.ListTransformationProjects().Limit(recoveryPageLimit)
+		if cursor != nil {
+			call.Cursor(*cursor)
+		}
+
+		page, err := call.Do(ctx)
+
+		return page.Data, page.ListResponse, err
+	}, func(p transformationprojects.Project) string { return p.Name })
+}
+
+// FindCreatedTransformationEnvironment looks an environment up by its name, which is unique in its
+// project, until it appears or ctx ends.
+//
+//nolint:dupl // the same lookup over a different list call and type
+func FindCreatedTransformationEnvironment(
+	ctx context.Context,
+	client *hevo.Client,
+	projectID int64,
+	name string,
+) (transformationenvironments.Environment, bool) {
+	return findCreated(ctx, name, func(ctx context.Context, cursor *string) ([]transformationenvironments.Environment, common.ListResponse, error) {
+		call := client.ListTransformationEnvironments().ProjectID(projectID).Limit(recoveryPageLimit)
+		if cursor != nil {
+			call.Cursor(*cursor)
+		}
+
+		page, err := call.Do(ctx)
+
+		return page.Data, page.ListResponse, err
+	}, func(e transformationenvironments.Environment) string { return e.Name })
+}
+
+// FindCreatedTransformationJob looks a job up by its name, which is unique in its project, until
+// it appears or ctx ends.
+//
+//nolint:dupl // the same lookup over a different list call and type
+func FindCreatedTransformationJob(
+	ctx context.Context,
+	client *hevo.Client,
+	projectID int64,
+	name string,
+) (transformationjobs.Job, bool) {
+	return findCreated(ctx, name, func(ctx context.Context, cursor *string) ([]transformationjobs.Job, common.ListResponse, error) {
+		call := client.ListTransformationJobs().ProjectID(projectID).Limit(recoveryPageLimit)
+		if cursor != nil {
+			call.Cursor(*cursor)
+		}
+
+		page, err := call.Do(ctx)
+
+		return page.Data, page.ListResponse, err
+	}, func(j transformationjobs.Job) string { return j.JobName })
+}
+
+// FindCreatedTransformationVariable looks a variable up by its key, which is unique in its project,
+// until it appears or ctx ends.
+func FindCreatedTransformationVariable(ctx context.Context, client *hevo.Client, projectID int64, key string) bool {
+	found := false
+
+	_ = WaitUntil(ctx, "the created variable", func(ctx context.Context) (bool, error) {
+		if _, err := client.GetTransformationVariable().ProjectID(projectID).Key(key).Do(ctx); err != nil {
+			// A failed read counts as not found yet; the next poll tries again.
+			return false, nil //nolint:nilerr // see above
+		}
+
+		found = true
+
+		return true, nil
+	})
+
+	return found
 }
 
 // findCreated pages through list for the item called name, polling again until ctx ends.
