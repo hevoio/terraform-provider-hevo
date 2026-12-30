@@ -33,9 +33,9 @@ create its API key, and keep the key in your CI secrets as `HEVO_ACCESS_KEY` and
 
 ## A GitHub project
 
-Install the Hevo GitHub App on your GitHub account or organization from the Hevo UI first; this is
-a one-time step in the browser. The API key's user must also have linked GitHub in Hevo. The
-`hevo_git_accounts` data source then lists the accounts you can use.
+Install the Hevo Transformations app on your GitHub account or organization from the Hevo UI
+first; this is a one-time step in the browser. The API key's user must also have linked GitHub in
+Hevo. The `hevo_git_accounts` data source then lists the accounts you can use.
 
 ```terraform
 data "hevo_git_accounts" "all" {}
@@ -55,11 +55,25 @@ resource "hevo_transformation_environment" "prod" {
   destination_id = hevo_destination.snowflake.id
 }
 
-resource "hevo_transformation_environment_variable" "target" {
+resource "hevo_transformation_environment_variable" "deploy_env" {
   project_id            = hevo_transformation_project.analytics.id
-  key                   = "DBT_TARGET"
+  key                   = "DBT_DEPLOY_ENV"
   project_default_value = "dev"
   environment_values    = { (hevo_transformation_environment.prod.id) = "prod" }
+}
+
+# A job runs only after a running Pipeline. A new Pipeline starts paused: select its objects,
+# then enable it.
+resource "hevo_pipeline_objects" "postgres" {
+  pipeline_id = hevo_pipeline.postgres.id
+  select      = "listed"
+  objects     = { "shop.public.orders" = {} }
+}
+
+resource "hevo_pipeline_state" "postgres" {
+  pipeline_id = hevo_pipeline.postgres.id
+  paused      = false
+  depends_on  = [hevo_pipeline_objects.postgres]
 }
 
 # Runs after each sync of the Postgres Pipeline.
@@ -73,6 +87,9 @@ resource "hevo_transformation_job" "after_sync" {
   dbt_commands         = ["dbt build"]
   run_source_freshness = false
   generate_docs_on_run = true
+
+  # Hevo rejects a Pipeline that isn't running.
+  depends_on = [hevo_pipeline_state.postgres]
 }
 
 resource "hevo_transformation_job_state" "after_sync" {
@@ -132,10 +149,16 @@ Git Clone projects run `DEPLOY` jobs only.
 - **Secrets are write-only.** Hevo masks the values of `DBT_ENV_SECRET_` variables, so the provider
   keeps the values you set and can't see them changed in the Hevo UI. Pass them in from variables
   declared `sensitive = true`, and keep your state encrypted.
+- **Deferral needs a completed run.** A CI or MERGE job with `deferral_environment_id` compares
+  against the latest completed `DEPLOY` run in that environment. Until there is one, Hevo runs
+  without deferral, and commands with a `state:` selector, such as `state:modified+`, fail. Run a
+  `DEPLOY` job there first.
 - **Updates replace the whole object.** A setting you remove from a job or environment is cleared
   in Hevo, not left as it was.
 - **Replacing a project.** Changing a project's `git_provider`, `repo_url` or `account_id` creates a
-  new project and deletes the old one with its environments, variables and jobs. The old project's
+  new project and deletes the old one with its environments, variables and jobs. Terraform deletes
+  the old project first, so if Hevo then rejects the new `repo_url` (for example, an SSH URL with
+  `github`, or an HTTPS URL with `git_clone`), the apply fails with the old project already gone. The old project's
   environments keep their `default_schema` for a short while as Hevo finishes deleting them, so
   creating new environments with the same schema can fail until then; apply again once it has.
 - **Read lists after changes.** List data sources such as `hevo_transformation_jobs` read when the
@@ -152,5 +175,6 @@ Git Clone projects run `DEPLOY` jobs only.
 | `hevo_transformation_job` | `<job_id>` |
 | `hevo_transformation_job_state` | `<job_id>` |
 
-Secret variable values can't be read back. After importing one, set its values in the
-configuration and apply once to send them.
+Variable values are sensitive, so configuration generated with `-generate-config-out` leaves
+them out, even for variables that aren't secret. Enter every imported variable's values in the
+generated file. Secret values can't be read back, so the first apply sends them.

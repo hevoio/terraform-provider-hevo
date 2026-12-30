@@ -1,4 +1,5 @@
-# A GitHub project: the account comes from the GitHub App installations the API key's user can reach.
+# A GitHub project: the account comes from the Hevo Transformations app installations that the
+# API key's user can reach.
 data "hevo_git_accounts" "all" {}
 
 resource "hevo_transformation_project" "analytics" {

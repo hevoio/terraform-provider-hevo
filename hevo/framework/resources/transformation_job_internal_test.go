@@ -37,3 +37,35 @@ func TestCronTooFrequent(t *testing.T) {
 		})
 	}
 }
+
+func TestIsFiveFieldCron(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		expression string
+		expected   bool
+	}{
+		{"*/5 * * * *", true},
+		{"0 9 * * 7", true},
+		{"0 9 * * 1-7", true},
+		{"0 9 * * MON-FRI", true},
+		{" 0  9 * * *", true},
+		{"0,30 9-17/2 * JAN *", true},
+		{"hello", false},
+		{"@hourly", false},
+		{"", false},
+		{"0 9 * *", false},
+		{"0 0 1 1 * 2027", false},
+		{"0 9 ? * *", false},
+		{"0 9 * * 1#2", false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.expression, func(t *testing.T) {
+			t.Parallel()
+
+			if got := isFiveFieldCron(tt.expression); got != tt.expected {
+				t.Errorf("isFiveFieldCron(%q) = %t, want %t", tt.expression, got, tt.expected)
+			}
+		})
+	}
+}

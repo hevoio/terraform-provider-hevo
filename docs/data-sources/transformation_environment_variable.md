@@ -13,9 +13,9 @@ Reads one dbt variable of a Transformation project. Values of `DBT_ENV_SECRET_` 
 ## Example Usage
 
 ```terraform
-data "hevo_transformation_environment_variable" "target" {
+data "hevo_transformation_environment_variable" "deploy_env" {
   project_id = hevo_transformation_project.analytics.id
-  key        = "DBT_TARGET"
+  key        = "DBT_DEPLOY_ENV"
 }
 ```
 

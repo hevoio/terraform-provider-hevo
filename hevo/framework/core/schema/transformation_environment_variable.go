@@ -35,7 +35,8 @@ func TransformationEnvironmentVariableResourceSchema() schema.Schema {
 			"key": schema.StringAttribute{
 				Required: true,
 				Description: "The variable's key: `DBT_` followed by capital letters, digits and underscores. Keys that " +
-					"start with `DBT_ENV_SECRET_` are secrets. Changing it replaces the variable.",
+					"start with `DBT_ENV_SECRET_` are secrets. Avoid keys that dbt reads as its own settings, such as " +
+					"`DBT_TARGET` or `DBT_PROFILES_DIR`: they change how dbt runs. Changing it replaces the variable.",
 				Validators: []validator.String{stringvalidator.RegexMatches(regexp.MustCompile(`^DBT_[A-Z0-9_]+$`),
 					"must be DBT_ followed by capital letters, digits and underscores")},
 				PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()},

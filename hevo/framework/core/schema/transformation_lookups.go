@@ -18,7 +18,7 @@ func optionalStrings(description string) schema.ListAttribute {
 // GitAccountsDatasourceSchema is the schema of the hevo_git_accounts data source.
 func GitAccountsDatasourceSchema() schema.Schema {
 	return schema.Schema{
-		Description: "Lists the GitHub accounts where the Hevo GitHub App is installed and that the API key's user " +
+		Description: "Lists the GitHub accounts where the Hevo Transformations app is installed and that the API key's user " +
 			"can reach: the `account_id` of a GitHub `hevo_transformation_project`.",
 		Attributes: map[string]schema.Attribute{
 			"accounts": schema.ListNestedAttribute{

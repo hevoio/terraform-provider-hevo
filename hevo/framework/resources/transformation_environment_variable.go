@@ -129,9 +129,9 @@ func withValues[S variableValues[S]](call S, plan model.TransformationEnvironmen
 	return call
 }
 
-// findCreated reports whether a create that failed still made the variable.
-func (r *transformationEnvironmentVariable) findCreated(ctx context.Context, projectID int64, key string) bool {
-	recoveryCtx, cancel := core.RecoveryContext(ctx)
+// findCreated reports whether a create that failed with err still made the variable.
+func (r *transformationEnvironmentVariable) findCreated(ctx context.Context, err error, projectID int64, key string) bool {
+	recoveryCtx, cancel := core.RecoveryContext(ctx, err)
 	defer cancel()
 
 	return core.FindCreatedTransformationVariable(recoveryCtx, r.GetClient(), projectID, key)
@@ -163,7 +163,7 @@ func (r *transformationEnvironmentVariable) send(
 
 	switch err := do(ctx); {
 	case err == nil:
-	case create && core.MayHaveBeenCreated(err) && r.findCreated(ctx, projectID, key):
+	case create && core.MayHaveBeenCreated(err) && r.findCreated(ctx, err, projectID, key):
 		diags.AddWarning("The variable was created although the request failed",
 			fmt.Sprintf("Creating the variable returned %q, but project %d has %s, so Terraform now manages it.",
 				err, projectID, key))

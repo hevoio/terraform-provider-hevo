@@ -3,12 +3,12 @@
 page_title: "hevo_git_accounts Data Source - hevo"
 subcategory: ""
 description: |-
-  Lists the GitHub accounts where the Hevo GitHub App is installed and that the API key's user can reach: the account_id of a GitHub hevo_transformation_project.
+  Lists the GitHub accounts where the Hevo Transformations app is installed and that the API key's user can reach: the account_id of a GitHub hevo_transformation_project.
 ---
 
 # hevo_git_accounts (Data Source)
 
-Lists the GitHub accounts where the Hevo GitHub App is installed and that the API key's user can reach: the `account_id` of a GitHub `hevo_transformation_project`.
+Lists the GitHub accounts where the Hevo Transformations app is installed and that the API key's user can reach: the `account_id` of a GitHub `hevo_transformation_project`.
 
 ## Example Usage
 

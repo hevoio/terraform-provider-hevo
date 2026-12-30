@@ -24,6 +24,7 @@ import (
 func TestMain(m *testing.M) {
 	core.PollInterval = time.Millisecond
 	core.CreateRecoveryWait = 200 * time.Millisecond
+	core.ServerErrorRecoveryWait = 200 * time.Millisecond
 
 	os.Exit(m.Run())
 }

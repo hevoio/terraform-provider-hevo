@@ -13,7 +13,8 @@ A Transformation project: a dbt project in a Git repository. Deleting it deletes
 ## Example Usage
 
 ```terraform
-# A GitHub project: the account comes from the GitHub App installations the API key's user can reach.
+# A GitHub project: the account comes from the Hevo Transformations app installations that the
+# API key's user can reach.
 data "hevo_git_accounts" "all" {}
 
 resource "hevo_transformation_project" "analytics" {
@@ -42,9 +43,9 @@ resource "hevo_transformation_project" "marketing" {
 ### Required
 
 - `account_id` (String) For `github`, a GitHub account from the `hevo_git_accounts` data source; the API key's user must have linked GitHub in Hevo. For `git_clone`, a `hevo_git_ssh_key` id. Changing it replaces the project, deleting its environments, variables and jobs.
-- `git_provider` (String) `github` to read the repository through the Hevo GitHub App, or `git_clone` to clone it over SSH with a `hevo_git_ssh_key`. Changing it replaces the project, deleting its environments, variables and jobs.
+- `git_provider` (String) `github` to read the repository through the Hevo Transformations app, or `git_clone` to clone it over SSH with a `hevo_git_ssh_key`. Changing it replaces the project, deleting its environments, variables and jobs.
 - `name` (String) The project's name, unique within the team.
-- `repo_url` (String) The repository: `https://github.com/<owner>/<repo>` for `github`, or an SSH URL such as `git@bitbucket.org:<workspace>/<repo>.git` for `git_clone`. A repository belongs to one project of the team. Changing it replaces the project, deleting its environments, variables and jobs.
+- `repo_url` (String) The repository: `https://github.com/<owner>/<repo>` for `github`, or an SSH URL such as `git@bitbucket.org:<workspace>/<repo>.git` for `git_clone`. A repository belongs to one project of the team. Changing it replaces the project, deleting its environments, variables and jobs. Hevo checks the new URL only after the old project is deleted, so a URL that doesn't match `git_provider` fails the apply with the old project gone.
 
 ### Optional
 

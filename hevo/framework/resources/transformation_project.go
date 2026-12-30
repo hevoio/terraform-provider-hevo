@@ -112,7 +112,7 @@ func (r *transformationProject) Create(ctx context.Context, req resource.CreateR
 		var found bool
 
 		if core.MayHaveBeenCreated(err) {
-			recoveryCtx, cancel := core.RecoveryContext(ctx)
+			recoveryCtx, cancel := core.RecoveryContext(ctx, err)
 			defer cancel()
 
 			current, found = core.FindCreatedTransformationProject(recoveryCtx, r.GetClient(), plan.Name.ValueString())

@@ -31,6 +31,25 @@ func TestPipelineCreateAdoptsAfterGatewayTimeoutMock(t *testing.T) {
 	})
 }
 
+func TestPipelineCreateAdoptsAfterServerErrorMock(t *testing.T) {
+	t.Parallel()
+
+	client, factories := mock.NewProvider()
+	// Hevo saved the Pipeline, then failed the request.
+	fake := &fakePipelines{failCreate: http.StatusInternalServerError, createdAnyway: true}
+	fake.register(t, client)
+
+	resource.UnitTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: factories,
+		Steps: []resource.TestStep{
+			{
+				Config: pipelineConfig("HubSpot to Snowflake", "60", "pat-1", "MERGE"),
+				Check:  resource.TestCheckResourceAttr("hevo_pipeline.p", "id", "42"),
+			},
+		},
+	})
+}
+
 func TestPipelineCreateFailsWhenNothingWasCreatedMock(t *testing.T) {
 	t.Parallel()
 

@@ -111,7 +111,7 @@ func (r *destination) Create(ctx context.Context, req resource.CreateRequest, re
 		var found bool
 
 		if core.MayHaveBeenCreated(err) {
-			recoveryCtx, cancel := core.RecoveryContext(ctx)
+			recoveryCtx, cancel := core.RecoveryContext(ctx, err)
 			defer cancel()
 
 			current, found = core.FindCreatedDestination(recoveryCtx, r.GetClient(), plan.Name.ValueString())

@@ -3,6 +3,7 @@ package resources
 import (
 	"context"
 	"fmt"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -60,7 +61,8 @@ func (r *transformationJob) ImportState(ctx context.Context, req resource.Import
 }
 
 // ModifyPlan warns when the plan replaces the job, and checks dbt_commands against the commands Hevo
-// runs and a cron schedule's gap between runs, unless the provider skips plan-time validation.
+// runs and a cron schedule's form and gap between runs, unless the provider skips plan-time
+// validation.
 func (r *transformationJob) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
 	if req.Plan.Raw.IsNull() {
 		return
@@ -96,21 +98,53 @@ func (r *transformationJob) ModifyPlan(ctx context.Context, req resource.ModifyP
 	var schedule types.Object
 
 	resp.Diagnostics.Append(req.Plan.GetAttribute(ctx, path.Root("schedule"), &schedule)...)
-	validateCronInterval(schedule, &resp.Diagnostics)
+	validateCron(schedule, &resp.Diagnostics)
 }
 
-// validateCronInterval checks that a cron schedule leaves at least minCronIntervalMinutes between runs.
-func validateCronInterval(schedule types.Object, diags *diag.Diagnostics) {
+// validateCron checks that a cron schedule has five fields and leaves at least
+// minCronIntervalMinutes between runs.
+func validateCron(schedule types.Object, diags *diag.Diagnostics) {
 	if schedule.IsNull() || schedule.IsUnknown() {
 		return
 	}
 
 	expression, ok := schedule.Attributes()["cron_expression"].(types.String)
-	if ok && !expression.IsNull() && !expression.IsUnknown() && cronTooFrequent(expression.ValueString(), time.Now()) {
-		diags.AddAttributeError(path.Root("schedule").AtName("cron_expression"), "Cron runs too often",
+	if !ok || expression.IsNull() || expression.IsUnknown() {
+		return
+	}
+
+	attribute := path.Root("schedule").AtName("cron_expression")
+
+	switch value := expression.ValueString(); {
+	case !isFiveFieldCron(value):
+		diags.AddAttributeError(attribute, "Invalid cron expression",
+			fmt.Sprintf("schedule.cron_expression must have five fields: minute, hour, day of month, month and day "+
+				"of week, such as \"30 2 * * 1-5\"; got %q.", value))
+	case cronTooFrequent(value, time.Now()):
+		diags.AddAttributeError(attribute, "Cron runs too often",
 			fmt.Sprintf("schedule.cron_expression runs more often than every %d minutes. Leave at least %d minutes "+
 				"between runs.", minCronIntervalMinutes, minCronIntervalMinutes))
 	}
+}
+
+// cronField is what a field of Hevo's cron can hold: numbers, names, *, ranges, steps and lists.
+var cronField = regexp.MustCompile(`^[0-9A-Za-z*/,-]+$`)
+
+// isFiveFieldCron reports whether an expression has the form of Hevo's cron. Values are left to
+// Hevo, whose parser accepts some that cronParser doesn't, such as 7 for Sunday.
+func isFiveFieldCron(expression string) bool {
+	fields := strings.Fields(expression)
+	if len(fields) != 5 {
+		return false
+	}
+
+	for _, field := range fields {
+		if !cronField.MatchString(field) {
+			return false
+		}
+	}
+
+	return true
 }
 
 const (
@@ -439,7 +473,7 @@ func (r *transformationJob) Create(ctx context.Context, req resource.CreateReque
 		var found bool
 
 		if core.MayHaveBeenCreated(err) {
-			recoveryCtx, cancel := core.RecoveryContext(ctx)
+			recoveryCtx, cancel := core.RecoveryContext(ctx, err)
 			defer cancel()
 
 			current, found = core.FindCreatedTransformationJob(recoveryCtx, r.GetClient(), projectID, plan.Name.ValueString())

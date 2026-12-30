@@ -27,8 +27,8 @@ func TransformationProjectResourceSchema() schema.Schema {
 			},
 			"git_provider": schema.StringAttribute{
 				Required: true,
-				Description: "`github` to read the repository through the Hevo GitHub App, or `git_clone` to clone " +
-					"it over SSH with a `hevo_git_ssh_key`." + replacesProject,
+				Description: "`github` to read the repository through the Hevo Transformations app, or `git_clone` to " +
+					"clone it over SSH with a `hevo_git_ssh_key`." + replacesProject,
 				Validators:    []validator.String{stringvalidator.OneOf("github", "git_clone")},
 				PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()},
 			},
@@ -36,7 +36,8 @@ func TransformationProjectResourceSchema() schema.Schema {
 				Required: true,
 				Description: "The repository: `https://github.com/<owner>/<repo>` for `github`, or an SSH URL such as " +
 					"`git@bitbucket.org:<workspace>/<repo>.git` for `git_clone`. A repository belongs to one project " +
-					"of the team." + replacesProject,
+					"of the team." + replacesProject + " Hevo checks the new URL only after the old project is deleted, " +
+					"so a URL that doesn't match `git_provider` fails the apply with the old project gone.",
 				PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()},
 			},
 			"account_id": schema.StringAttribute{

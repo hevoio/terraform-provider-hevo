@@ -367,12 +367,19 @@ func TestTransformationJobValidateConfig(t *testing.T) {
   run_source_freshness = false
   generate_docs_on_run = false
   schedule             = { schedule_type = "CRON", cron_expression = "*/2 * * * *" }`,
-		`deferral_environment_id must be a numeric Hevo id, such as 42; got "dev"`: `
+		`cron_expression must have five fields`: `
+  job_type             = "DEPLOY"
+  trigger              = "SCHEDULED"
+  dbt_commands         = ["dbt build"]
+  run_source_freshness = false
+  generate_docs_on_run = false
+  schedule             = { schedule_type = "CRON", cron_expression = "hello" }`,
+		`deferral_environment_id must be a numeric id, such as 42; got "dev"`: `
   job_type                = "CI"
   trigger                 = "ON_DEMAND"
   dbt_commands            = ["dbt build"]
   deferral_environment_id = "dev"`,
-		`integration_ids[0] must be a numeric Hevo id`: `
+		`integration_ids[0] must be a numeric id`: `
   job_type             = "DEPLOY"
   trigger              = "ON_PIPELINE_SYNC"
   dbt_commands         = ["dbt build"]

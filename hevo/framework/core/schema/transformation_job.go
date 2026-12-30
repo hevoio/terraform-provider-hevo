@@ -74,13 +74,15 @@ func TransformationJobResourceSchema(ctx context.Context) schema.Schema {
 				Optional:    true,
 				ElementType: types.StringType,
 				Description: "The Pipeline whose syncs start an `ON_PIPELINE_SYNC` job, such as " +
-					"`[hevo_pipeline.x.id]`: exactly one, and only for that trigger.",
+					"`[hevo_pipeline.x.id]`: exactly one, and only for that trigger. The Pipeline must be running; a " +
+					"new one starts paused, so add `depends_on` on its `hevo_pipeline_state`.",
 				Validators: []validator.List{listvalidator.SizeBetween(1, 1), numericIDList()},
 			},
 			"deferral_environment_id": schema.StringAttribute{
-				Optional:    true,
-				Description: "The environment a CI or MERGE job defers to, building only what changed.",
-				Validators:  numericIDs(),
+				Optional: true,
+				Description: "The environment a CI or MERGE job defers to, building only what changed. Until a DEPLOY " +
+					"run has completed there, Hevo runs without deferral, and commands with a `state:` selector fail.",
+				Validators: numericIDs(),
 			},
 			"run_source_freshness": schema.BoolAttribute{
 				Optional:    true,

@@ -31,7 +31,8 @@ resource "hevo_transformation_job" "nightly" {
   }
 }
 
-# Runs after each sync of a Pipeline.
+# Runs after each sync of a Pipeline. Hevo accepts only a running Pipeline, and a new one starts
+# paused, so the job waits for hevo_pipeline_state to enable it.
 resource "hevo_transformation_job" "after_sync" {
   project_id           = hevo_transformation_project.analytics.id
   environment_id       = hevo_transformation_environment.prod.id
@@ -42,9 +43,12 @@ resource "hevo_transformation_job" "after_sync" {
   dbt_commands         = ["dbt run", "dbt test"]
   run_source_freshness = false
   generate_docs_on_run = false
+
+  depends_on = [hevo_pipeline_state.postgres]
 }
 
-# Checks pull requests, building only what changed against production.
+# Checks pull requests, building only what changed against production. state:modified+ needs a
+# completed DEPLOY run in the deferral environment to compare with; until then, runs fail.
 resource "hevo_transformation_job" "ci" {
   project_id              = hevo_transformation_project.analytics.id
   environment_id          = hevo_transformation_environment.staging.id
@@ -70,9 +74,9 @@ resource "hevo_transformation_job" "ci" {
 
 ### Optional
 
-- `deferral_environment_id` (String) The environment a CI or MERGE job defers to, building only what changed.
+- `deferral_environment_id` (String) The environment a CI or MERGE job defers to, building only what changed. Until a DEPLOY run has completed there, Hevo runs without deferral, and commands with a `state:` selector fail.
 - `generate_docs_on_run` (Boolean) Run `dbt docs generate` last. Required for DEPLOY jobs; others can't set it.
-- `integration_ids` (List of String) The Pipeline whose syncs start an `ON_PIPELINE_SYNC` job, such as `[hevo_pipeline.x.id]`: exactly one, and only for that trigger.
+- `integration_ids` (List of String) The Pipeline whose syncs start an `ON_PIPELINE_SYNC` job, such as `[hevo_pipeline.x.id]`: exactly one, and only for that trigger. The Pipeline must be running; a new one starts paused, so add `depends_on` on its `hevo_pipeline_state`.
 - `run_source_freshness` (Boolean) Run `dbt source freshness` first. Required for DEPLOY jobs; others can't set it.
 - `schedule` (Attributes) When a `SCHEDULED` job runs; required for that trigger and not allowed for others. (see [below for nested schema](#nestedatt--schedule))
 - `timeouts` (Attributes) (see [below for nested schema](#nestedatt--timeouts))

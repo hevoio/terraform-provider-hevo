@@ -13,9 +13,9 @@ A dbt variable of a Transformation project: a project default and per-environmen
 ## Example Usage
 
 ```terraform
-resource "hevo_transformation_environment_variable" "target" {
+resource "hevo_transformation_environment_variable" "deploy_env" {
   project_id            = hevo_transformation_project.analytics.id
-  key                   = "DBT_TARGET"
+  key                   = "DBT_DEPLOY_ENV"
   project_default_value = "dev"
   environment_values = {
     (hevo_transformation_environment.prod.id) = "prod"
@@ -37,7 +37,7 @@ resource "hevo_transformation_environment_variable" "api_token" {
 
 ### Required
 
-- `key` (String) The variable's key: `DBT_` followed by capital letters, digits and underscores. Keys that start with `DBT_ENV_SECRET_` are secrets. Changing it replaces the variable.
+- `key` (String) The variable's key: `DBT_` followed by capital letters, digits and underscores. Keys that start with `DBT_ENV_SECRET_` are secrets. Avoid keys that dbt reads as its own settings, such as `DBT_TARGET` or `DBT_PROFILES_DIR`: they change how dbt runs. Changing it replaces the variable.
 - `project_id` (String) The project, such as `hevo_transformation_project.x.id`. Changing it replaces the variable.
 
 ### Optional
@@ -56,6 +56,8 @@ Import is supported using the following syntax:
 The [`terraform import` command](https://developer.hashicorp.com/terraform/cli/commands/import) can be used, for example:
 
 ```shell
-# <project_id>:<key>. Secret values can't be read back: set them in the configuration and apply.
-terraform import hevo_transformation_environment_variable.target 3:DBT_TARGET
+# <project_id>:<key>. Values are sensitive, so configuration generated for an import has none, even
+# for a variable that isn't secret: enter every value in the configuration. Secret values can't be
+# read back, so the first apply sends them.
+terraform import hevo_transformation_environment_variable.deploy_env 3:DBT_DEPLOY_ENV
 ```

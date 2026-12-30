@@ -31,11 +31,15 @@ All notable changes to this project are documented here. The format follows
 #### Behavior
 
 - Plan-time checks on Transformation jobs: the trigger and settings each job type takes, the one
-  field each schedule type takes, at least 5 minutes between a cron schedule's runs, and the dbt
-  commands Hevo runs (skipped with `skip_plan_time_validation`). `dbt deps` is rejected, since
-  Hevo runs it first, and left out of what the provider reads back.
+  field each schedule type takes, a five-field cron expression with at least 5 minutes between
+  its runs, and the dbt commands Hevo runs (skipped with `skip_plan_time_validation`). `dbt deps`
+  is rejected, since Hevo runs it first, and left out of what the provider reads back.
 - Every id input, in Pipeline and Transformation resources and data sources, must be a numeric
-  Hevo id; anything else fails at plan time.
+  id; anything else fails at plan time.
+- After a create fails with a `500`, the provider looks for the created resource for 10 seconds
+  instead of 5 minutes: Hevo has finished the request. A create with no response, or a `502`,
+  `503` or `504`, may still be finishing and keeps the 5-minute search.
+- A `429` waits at least 1 second before its retry (hevo-go-sdk).
 
 ## [1.0.0] - 2026-11-05
 

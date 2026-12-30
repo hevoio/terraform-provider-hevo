@@ -270,7 +270,7 @@ func (r *pipeline) Create(ctx context.Context, req resource.CreateRequest, resp 
 		if core.MayHaveBeenCreated(err) {
 			var cancelRecovery context.CancelFunc
 
-			ctx, cancelRecovery = core.RecoveryContext(ctx)
+			ctx, cancelRecovery = core.RecoveryContext(ctx, err)
 			defer cancelRecovery()
 
 			current, found = core.FindCreatedPipeline(ctx, r.GetClient(), plan.Name.ValueString())

@@ -16,9 +16,13 @@ import (
 	transformationprojects "github.com/hevoio/hevo-go-sdk/transformation_projects"
 )
 
-// CreateRecoveryWait bounds the search for a resource that a failed create may still have made.
-// Unit tests shorten it.
+// CreateRecoveryWait bounds the search for a resource that a failed create may still be making:
+// the create got no response, or the gateway's 502, 503 or 504. Unit tests shorten it.
 var CreateRecoveryWait = 5 * time.Minute
+
+// ServerErrorRecoveryWait bounds the search after any other server error, such as a 500: Hevo has
+// finished the request, so a resource it made is already listed.
+var ServerErrorRecoveryWait = 10 * time.Second
 
 const recoveryPageLimit = 500
 
@@ -33,15 +37,26 @@ func MayHaveBeenCreated(err error) bool {
 	return err != nil
 }
 
-// RecoveryContext returns the context to look for, and wait on, a resource that a failed create may
-// have made. When the create ran out of time, the search gets its own CreateRecoveryWait, so the
+// RecoveryContext returns the context to look for, and wait on, a resource that the create that
+// failed with err may have made: CreateRecoveryWait while the create may still be finishing, else
+// ServerErrorRecoveryWait. When the create ran out of time, the search gets its own wait, so the
 // resource is not left out of state; an interrupt still stops it.
-func RecoveryContext(ctx context.Context) (context.Context, context.CancelFunc) {
+func RecoveryContext(ctx context.Context, err error) (context.Context, context.CancelFunc) {
 	if errors.Is(ctx.Err(), context.DeadlineExceeded) {
 		ctx = context.WithoutCancel(ctx)
 	}
 
-	return context.WithTimeout(ctx, CreateRecoveryWait)
+	wait := CreateRecoveryWait
+	if respErr, ok := errors.AsType[*httputils.ResponseError](err); ok && !isGatewayFailure(respErr.StatusCode) {
+		wait = ServerErrorRecoveryWait
+	}
+
+	return context.WithTimeout(ctx, wait)
+}
+
+func isGatewayFailure(status int) bool {
+	return status == http.StatusBadGateway || status == http.StatusServiceUnavailable ||
+		status == http.StatusGatewayTimeout
 }
 
 // FindCreatedPipeline looks a Pipeline up by its name, which is unique in a team, until it appears

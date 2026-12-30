@@ -1,6 +1,6 @@
-resource "hevo_transformation_environment_variable" "target" {
+resource "hevo_transformation_environment_variable" "deploy_env" {
   project_id            = hevo_transformation_project.analytics.id
-  key                   = "DBT_TARGET"
+  key                   = "DBT_DEPLOY_ENV"
   project_default_value = "dev"
   environment_values = {
     (hevo_transformation_environment.prod.id) = "prod"

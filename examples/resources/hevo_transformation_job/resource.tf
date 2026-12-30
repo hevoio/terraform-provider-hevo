@@ -16,7 +16,8 @@ resource "hevo_transformation_job" "nightly" {
   }
 }
 
-# Runs after each sync of a Pipeline.
+# Runs after each sync of a Pipeline. Hevo accepts only a running Pipeline, and a new one starts
+# paused, so the job waits for hevo_pipeline_state to enable it.
 resource "hevo_transformation_job" "after_sync" {
   project_id           = hevo_transformation_project.analytics.id
   environment_id       = hevo_transformation_environment.prod.id
@@ -27,9 +28,12 @@ resource "hevo_transformation_job" "after_sync" {
   dbt_commands         = ["dbt run", "dbt test"]
   run_source_freshness = false
   generate_docs_on_run = false
+
+  depends_on = [hevo_pipeline_state.postgres]
 }
 
-# Checks pull requests, building only what changed against production.
+# Checks pull requests, building only what changed against production. state:modified+ needs a
+# completed DEPLOY run in the deferral environment to compare with; until then, runs fail.
 resource "hevo_transformation_job" "ci" {
   project_id              = hevo_transformation_project.analytics.id
   environment_id          = hevo_transformation_environment.staging.id
