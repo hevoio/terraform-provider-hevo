@@ -23,6 +23,7 @@ func TransformationJobStateResourceSchema(ctx context.Context) schema.Schema {
 			"job_id": schema.StringAttribute{
 				Required:      true,
 				Description:   "The job, such as `hevo_transformation_job.x.id`.",
+				Validators:    numericIDs(),
 				PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()},
 			},
 			"paused": schema.BoolAttribute{

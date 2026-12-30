@@ -43,6 +43,7 @@ func TransformationProjectResourceSchema() schema.Schema {
 				Required: true,
 				Description: "For `github`, a GitHub account from the `hevo_git_accounts` data source; the API key's " +
 					"user must have linked GitHub in Hevo. For `git_clone`, a `hevo_git_ssh_key` id." + replacesProject,
+				Validators:    numericIDs(),
 				PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()},
 			},
 			"project_subdirectory": schema.StringAttribute{

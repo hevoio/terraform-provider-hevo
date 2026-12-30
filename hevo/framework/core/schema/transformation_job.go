@@ -33,11 +33,13 @@ func TransformationJobResourceSchema(ctx context.Context) schema.Schema {
 			"project_id": schema.StringAttribute{
 				Required:      true,
 				Description:   "The project, such as `hevo_transformation_project.x.id`." + replacesJob,
+				Validators:    numericIDs(),
 				PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()},
 			},
 			"environment_id": schema.StringAttribute{
 				Required:    true,
 				Description: "The environment the job runs in, such as `hevo_transformation_environment.x.id`.",
+				Validators:  numericIDs(),
 			},
 			"name": schema.StringAttribute{
 				Required:    true,
@@ -73,11 +75,12 @@ func TransformationJobResourceSchema(ctx context.Context) schema.Schema {
 				ElementType: types.StringType,
 				Description: "The Pipeline whose syncs start an `ON_PIPELINE_SYNC` job, such as " +
 					"`[hevo_pipeline.x.id]`: exactly one, and only for that trigger.",
-				Validators: []validator.List{listvalidator.SizeBetween(1, 1)},
+				Validators: []validator.List{listvalidator.SizeBetween(1, 1), numericIDList()},
 			},
 			"deferral_environment_id": schema.StringAttribute{
 				Optional:    true,
 				Description: "The environment a CI or MERGE job defers to, building only what changed.",
+				Validators:  numericIDs(),
 			},
 			"run_source_freshness": schema.BoolAttribute{
 				Optional:    true,

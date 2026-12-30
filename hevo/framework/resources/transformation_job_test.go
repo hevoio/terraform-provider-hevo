@@ -360,6 +360,25 @@ func TestTransformationJobValidateConfig(t *testing.T) {
   dbt_commands         = ["dbt compute"]
   run_source_freshness = false
   generate_docs_on_run = false`,
+		`runs more often than every 5 minutes`: `
+  job_type             = "DEPLOY"
+  trigger              = "SCHEDULED"
+  dbt_commands         = ["dbt build"]
+  run_source_freshness = false
+  generate_docs_on_run = false
+  schedule             = { schedule_type = "CRON", cron_expression = "*/2 * * * *" }`,
+		`deferral_environment_id must be a numeric Hevo id, such as 42; got "dev"`: `
+  job_type                = "CI"
+  trigger                 = "ON_DEMAND"
+  dbt_commands            = ["dbt build"]
+  deferral_environment_id = "dev"`,
+		`integration_ids[0] must be a numeric Hevo id`: `
+  job_type             = "DEPLOY"
+  trigger              = "ON_PIPELINE_SYNC"
+  dbt_commands         = ["dbt build"]
+  run_source_freshness = false
+  generate_docs_on_run = false
+  integration_ids      = ["orders"]`,
 	}
 
 	steps := make([]resource.TestStep, 0, len(cases))

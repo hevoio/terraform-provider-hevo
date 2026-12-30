@@ -52,7 +52,7 @@ func transformationProjectAttributes() map[string]schema.Attribute {
 func TransformationProjectDatasourceSchema() schema.Schema {
 	return schema.Schema{
 		Description: "Reads one Transformation project.",
-		Attributes:  withID(transformationProjectAttributes(), requiredString("The project's id.")),
+		Attributes:  withID(transformationProjectAttributes(), requiredID("The project's id.")),
 	}
 }
 
@@ -88,8 +88,8 @@ func transformationEnvironmentAttributes() map[string]schema.Attribute {
 // TransformationEnvironmentDatasourceSchema is the schema of the hevo_transformation_environment
 // data source.
 func TransformationEnvironmentDatasourceSchema() schema.Schema {
-	attrs := withID(transformationEnvironmentAttributes(), requiredString("The environment's id."))
-	attrs["project_id"] = requiredString("The project.")
+	attrs := withID(transformationEnvironmentAttributes(), requiredID("The environment's id."))
+	attrs["project_id"] = requiredID("The project.")
 
 	return schema.Schema{Description: "Reads one environment of a Transformation project.", Attributes: attrs}
 }
@@ -100,7 +100,7 @@ func TransformationEnvironmentsDatasourceSchema() schema.Schema {
 	return schema.Schema{
 		Description: "Lists a Transformation project's environments, newest first.",
 		Attributes: map[string]schema.Attribute{
-			"project_id": requiredString("The project."),
+			"project_id": requiredID("The project."),
 			"environments": schema.ListNestedAttribute{
 				Computed:    true,
 				Description: "The environments.",
@@ -136,7 +136,7 @@ func TransformationEnvironmentVariablesDatasourceSchema() schema.Schema {
 	return schema.Schema{
 		Description: "Reads a Transformation project's whole variables table." + maskedNote,
 		Attributes: map[string]schema.Attribute{
-			"project_id": requiredString("The project."),
+			"project_id": requiredID("The project."),
 			"environments": schema.ListNestedAttribute{
 				Computed:    true,
 				Description: "The project's environments, the columns of the table.",
@@ -158,7 +158,7 @@ func TransformationEnvironmentVariablesDatasourceSchema() schema.Schema {
 // hevo_transformation_environment_variable data source.
 func TransformationEnvironmentVariableDatasourceSchema() schema.Schema {
 	attrs := variableValueAttributes()
-	attrs["project_id"] = requiredString("The project.")
+	attrs["project_id"] = requiredID("The project.")
 	attrs["key"] = requiredString("The variable's key.")
 
 	return schema.Schema{Description: "Reads one dbt variable of a Transformation project." + maskedNote, Attributes: attrs}
@@ -180,7 +180,7 @@ func transformationJobSummaryAttributes() map[string]schema.Attribute {
 
 // TransformationJobDatasourceSchema is the schema of the hevo_transformation_job data source.
 func TransformationJobDatasourceSchema() schema.Schema {
-	attrs := withID(transformationJobSummaryAttributes(), requiredString("The job's id."))
+	attrs := withID(transformationJobSummaryAttributes(), requiredID("The job's id."))
 	attrs["dbt_commands"] = schema.ListAttribute{
 		Computed: true, ElementType: types.StringType,
 		Description: "The job's commands, without the `dbt deps` Hevo runs first.",
@@ -221,7 +221,7 @@ func TransformationJobsDatasourceSchema() schema.Schema {
 		Description: "Lists a Transformation project's jobs, newest first, with their last and next run. Read one " +
 			"with the `hevo_transformation_job` data source for its settings.",
 		Attributes: map[string]schema.Attribute{
-			"project_id": requiredString("The project."),
+			"project_id": requiredID("The project."),
 			"job_types":  optionalStrings("Keep only jobs of these types, for example `[\"DEPLOY\"]`."),
 			"statuses":   optionalStrings("Keep only jobs in these statuses, for example `[\"FAILED\"]`."),
 			"jobs": schema.ListNestedAttribute{
@@ -238,7 +238,7 @@ func TransformationJobRunsDatasourceSchema() schema.Schema {
 	return schema.Schema{
 		Description: "Reads a Transformation job's runs, newest first.",
 		Attributes: map[string]schema.Attribute{
-			"job_id":     requiredString("The job, such as `hevo_transformation_job.x.id`."),
+			"job_id":     requiredID("The job, such as `hevo_transformation_job.x.id`."),
 			"statuses":   optionalStrings("Keep only runs in these statuses, for example `[\"FAILED\"]`."),
 			"triggers":   optionalStrings("Keep only runs started by these triggers, for example `[\"SCHEDULED\"]`."),
 			"git_branch": schema.StringAttribute{Optional: true, Description: "Keep only runs of this source branch."},

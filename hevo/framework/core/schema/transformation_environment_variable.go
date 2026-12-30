@@ -29,6 +29,7 @@ func TransformationEnvironmentVariableResourceSchema() schema.Schema {
 			"project_id": schema.StringAttribute{
 				Required:      true,
 				Description:   "The project, such as `hevo_transformation_project.x.id`. Changing it replaces the variable.",
+				Validators:    numericIDs(),
 				PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()},
 			},
 			"key": schema.StringAttribute{
@@ -51,7 +52,10 @@ func TransformationEnvironmentVariableResourceSchema() schema.Schema {
 				ElementType: types.StringType,
 				Description: "Values per environment, keyed by environment id, such as " +
 					"`{ (hevo_transformation_environment.prod.id) = \"prod\" }`.",
-				Validators: []validator.Map{mapvalidator.ValueStringsAre(stringvalidator.LengthBetween(1, 10000))},
+				Validators: []validator.Map{
+					numericIDKeys(),
+					mapvalidator.ValueStringsAre(stringvalidator.LengthBetween(1, 10000)),
+				},
 			},
 		},
 	}

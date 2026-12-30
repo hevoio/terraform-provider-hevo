@@ -16,6 +16,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hevoio/hevo-go-sdk"
 	transformationjobs "github.com/hevoio/hevo-go-sdk/transformation_jobs"
+	"github.com/robfig/cron/v3"
 
 	"github.com/hevoio/terraform-provider-hevo/hevo/framework/core"
 	"github.com/hevoio/terraform-provider-hevo/hevo/framework/core/model"
@@ -59,7 +60,7 @@ func (r *transformationJob) ImportState(ctx context.Context, req resource.Import
 }
 
 // ModifyPlan warns when the plan replaces the job, and checks dbt_commands against the commands Hevo
-// runs unless the provider skips plan-time validation.
+// runs and a cron schedule's gap between runs, unless the provider skips plan-time validation.
 func (r *transformationJob) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
 	if req.Plan.Raw.IsNull() {
 		return
@@ -91,6 +92,59 @@ func (r *transformationJob) ModifyPlan(ctx context.Context, req resource.ModifyP
 			fmt.Sprintf("%q isn't a command Hevo runs. Use dbt followed by one of: %s.",
 				s.ValueString(), strings.Join(validDbtCommands, ", ")))
 	}
+
+	var schedule types.Object
+
+	resp.Diagnostics.Append(req.Plan.GetAttribute(ctx, path.Root("schedule"), &schedule)...)
+	validateCronInterval(schedule, &resp.Diagnostics)
+}
+
+// validateCronInterval checks that a cron schedule leaves at least minCronIntervalMinutes between runs.
+func validateCronInterval(schedule types.Object, diags *diag.Diagnostics) {
+	if schedule.IsNull() || schedule.IsUnknown() {
+		return
+	}
+
+	expression, ok := schedule.Attributes()["cron_expression"].(types.String)
+	if ok && !expression.IsNull() && !expression.IsUnknown() && cronTooFrequent(expression.ValueString(), time.Now()) {
+		diags.AddAttributeError(path.Root("schedule").AtName("cron_expression"), "Cron runs too often",
+			fmt.Sprintf("schedule.cron_expression runs more often than every %d minutes. Leave at least %d minutes "+
+				"between runs.", minCronIntervalMinutes, minCronIntervalMinutes))
+	}
+}
+
+const (
+	minCronIntervalMinutes = 5
+	cronRunsChecked        = 60
+)
+
+// cronParser reads five-field cron, without descriptors such as @hourly, which Hevo doesn't accept.
+var cronParser = cron.NewParser(cron.Minute | cron.Hour | cron.Dom | cron.Month | cron.Dow)
+
+// cronTooFrequent reports whether two of the expression's next runs after now are less than
+// minCronIntervalMinutes apart, checking as many runs as Hevo does. An expression that doesn't
+// parse is left to Hevo.
+func cronTooFrequent(expression string, now time.Time) bool {
+	schedule, err := cronParser.Parse(expression)
+	if err != nil {
+		return false
+	}
+
+	prev := schedule.Next(now.UTC())
+	for range cronRunsChecked {
+		next := schedule.Next(prev)
+		if next.IsZero() {
+			return false
+		}
+
+		if next.Sub(prev) < minCronIntervalMinutes*time.Minute {
+			return true
+		}
+
+		prev = next
+	}
+
+	return false
 }
 
 // validDbtCommands are the dbt commands Hevo runs, apart from deps, which it always runs first.

@@ -23,6 +23,7 @@ func TransformationEnvironmentResourceSchema() schema.Schema {
 			"project_id": schema.StringAttribute{
 				Required:      true,
 				Description:   "The project, such as `hevo_transformation_project.x.id`. Changing it replaces the environment.",
+				Validators:    numericIDs(),
 				PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()},
 			},
 			"name": schema.StringAttribute{
@@ -41,6 +42,7 @@ func TransformationEnvironmentResourceSchema() schema.Schema {
 			"destination_id": schema.StringAttribute{
 				Required:    true,
 				Description: "The Destination dbt runs against, such as `hevo_destination.x.id`.",
+				Validators:  numericIDs(),
 			},
 			"use_custom_branch": schema.BoolAttribute{
 				Optional:    true,

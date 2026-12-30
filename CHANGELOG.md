@@ -31,9 +31,11 @@ All notable changes to this project are documented here. The format follows
 #### Behavior
 
 - Plan-time checks on Transformation jobs: the trigger and settings each job type takes, the one
-  field each schedule type takes, and the dbt commands Hevo runs (skipped with
-  `skip_plan_time_validation`). `dbt deps` is rejected, since Hevo runs it first, and left out of
-  what the provider reads back.
+  field each schedule type takes, at least 5 minutes between a cron schedule's runs, and the dbt
+  commands Hevo runs (skipped with `skip_plan_time_validation`). `dbt deps` is rejected, since
+  Hevo runs it first, and left out of what the provider reads back.
+- Every id input, in Pipeline and Transformation resources and data sources, must be a numeric
+  Hevo id; anything else fails at plan time.
 
 ## [1.0.0] - 2026-11-05
 
