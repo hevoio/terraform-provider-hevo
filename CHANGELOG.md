@@ -6,6 +6,43 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+#### Resources
+
+- `hevo_transformation_project`: a dbt project in a GitHub repository, or in any Git repository
+  Hevo clones over SSH. Changing `git_provider`, `repo_url` or `account_id` replaces it.
+- `hevo_git_ssh_key`: the SSH key a Git Clone project reads its repository with. Destroying it
+  only removes it from state: Hevo deletes the key with its project.
+- `hevo_transformation_environment`: a project's environment: Destination, schema and branch.
+- `hevo_transformation_environment_variable`: a dbt variable with a project default and
+  per-environment values. Values are sensitive; masked `DBT_ENV_SECRET_` values keep the
+  configured value.
+- `hevo_transformation_job`: a DEPLOY, CI or MERGE job and its trigger. The provider waits for
+  Hevo to set the job up, retries while it is busy, and waits for a deleted job to be gone.
+- `hevo_transformation_job_state`: enables (`paused = false`) or pauses a job.
+
+#### Data sources
+
+- `hevo_git_accounts`, `hevo_transformation_project(s)`, `hevo_transformation_environment(s)`,
+  `hevo_transformation_environment_variable(s)`, `hevo_transformation_job(s)` and
+  `hevo_transformation_job_runs`.
+
+#### Behavior
+
+- Plan-time checks on Transformation jobs: the trigger and settings each job type takes, the one
+  field each schedule type takes, a five-field cron expression with at least 5 minutes between
+  its runs, and the dbt commands Hevo runs (skipped with `skip_plan_time_validation`). `dbt deps`
+  is rejected, since Hevo runs it first, and left out of what the provider reads back.
+- Every id input, in Pipeline and Transformation resources and data sources, must be a numeric
+  id; anything else fails at plan time.
+- After a create fails with a `500`, the provider looks for the created resource for 10 seconds
+  instead of 5 minutes: Hevo has finished the request. A create with no response, or a `502`,
+  `503` or `504`, may still be finishing and keeps the 5-minute search.
+- A `429` waits at least 1 second before its retry (hevo-go-sdk).
+- Error messages that tell you to call a Hevo API, such as `POST /git-ssh-keys`, name the
+  Terraform resource or data source to use instead.
+
 ## [1.0.0] - 2026-11-05
 
 First release. Manages Hevo Destinations, Pipelines and the objects each Pipeline replicates.

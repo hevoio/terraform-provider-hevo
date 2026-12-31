@@ -128,6 +128,7 @@ func readDestinations(ctx context.Context, client *hevo.Client, _ datasource.Rea
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }
 
+//nolint:dupl // the same read over a different call and type
 func readPipeline(ctx context.Context, client *hevo.Client, req datasource.ReadRequest, resp *datasource.ReadResponse) {
 	var data model.PipelineSummaryModel
 

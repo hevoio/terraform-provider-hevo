@@ -8,7 +8,8 @@ require (
 	github.com/hashicorp/terraform-plugin-framework-validators v0.19.0
 	github.com/hashicorp/terraform-plugin-go v0.31.0
 	github.com/hashicorp/terraform-plugin-testing v1.16.0
-	github.com/hevoio/hevo-go-sdk v0.1.0
+	github.com/hevoio/hevo-go-sdk v0.1.1-0.20261230114033-c64d477f850f
+	github.com/robfig/cron/v3 v3.0.1
 )
 
 require (

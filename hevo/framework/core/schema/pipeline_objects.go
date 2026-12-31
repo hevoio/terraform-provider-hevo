@@ -35,6 +35,7 @@ func PipelineObjectsResourceSchema(ctx context.Context) schema.Schema {
 			"pipeline_id": schema.StringAttribute{
 				Required:      true,
 				Description:   "The Pipeline, such as `hevo_pipeline.x.id`.",
+				Validators:    numericIDs(),
 				PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()},
 			},
 			"select": schema.StringAttribute{

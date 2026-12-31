@@ -65,6 +65,7 @@ func PipelineResourceSchema(ctx context.Context) schema.Schema {
 			"destination_id": schema.StringAttribute{
 				Required:      true,
 				Description:   "The id of the Destination to load into, such as `hevo_destination.x.id`." + replacesPipeline,
+				Validators:    numericIDs(),
 				PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()},
 			},
 			"destination_prefix": schema.StringAttribute{

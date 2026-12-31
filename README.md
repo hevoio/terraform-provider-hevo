@@ -3,8 +3,9 @@
 [![Testing](https://img.shields.io/github/actions/workflow/status/hevoio/terraform-provider-hevo/testing.yml?branch=main)](https://github.com/hevoio/terraform-provider-hevo/actions)
 [![License](https://img.shields.io/github/license/hevoio/terraform-provider-hevo)](./LICENSE)
 
-Manage [Hevo](https://hevodata.com) Pipelines, Destinations and the objects each Pipeline
-replicates as code, with Terraform or OpenTofu. Built on the
+Manage [Hevo](https://hevodata.com) Pipelines, Destinations, the objects each Pipeline replicates,
+and Transformations (dbt projects, their environments, variables and jobs) as code, with Terraform
+or OpenTofu. Built on the
 [Terraform Plugin Framework](https://github.com/hashicorp/terraform-plugin-framework) and the
 [hevo-go](https://github.com/hevoio/hevo-go) SDK.
 

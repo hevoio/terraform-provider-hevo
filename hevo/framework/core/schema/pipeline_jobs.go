@@ -20,6 +20,7 @@ func PipelineJobsDatasourceSchema() schema.Schema {
 			"pipeline_id": schema.StringAttribute{
 				Required:    true,
 				Description: "The Pipeline, such as `hevo_pipeline.x.id`.",
+				Validators:  numericIDs(),
 			},
 			"job_id": schema.StringAttribute{
 				Optional:    true,

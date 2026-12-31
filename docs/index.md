@@ -1,13 +1,15 @@
 ---
 page_title: "Provider: Hevo"
 description: |-
-  Manage Hevo Pipelines, Destinations and their objects as code.
+  Manage Hevo Pipelines, Destinations, their objects and Transformations as code.
 ---
 
 # Hevo Provider
 
 The Hevo provider manages [Hevo](https://hevodata.com) Pipelines, Destinations and the objects
-each Pipeline replicates, through Hevo's API. It works with Terraform and OpenTofu.
+each Pipeline replicates, and Transformations: dbt projects, their environments, variables and
+jobs. It works through Hevo's API, with Terraform and OpenTofu. See
+[Managing Transformations](guides/transformations) to get started with Transformations.
 
 ## Example Usage
 

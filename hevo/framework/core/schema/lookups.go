@@ -9,6 +9,11 @@ func computedString(description string) schema.StringAttribute {
 	return schema.StringAttribute{Computed: true, Description: description}
 }
 
+// requiredID is a data source's required id input.
+func requiredID(description string) schema.StringAttribute {
+	return schema.StringAttribute{Required: true, Description: description, Validators: numericIDs()}
+}
+
 func destinationAttributes() map[string]schema.Attribute {
 	return map[string]schema.Attribute{
 		"name":         computedString("The Destination's display name."),
@@ -74,7 +79,7 @@ func withID(attrs map[string]schema.Attribute, id schema.Attribute) map[string]s
 
 // DestinationDatasourceSchema is the schema of the hevo_destination data source.
 func DestinationDatasourceSchema() schema.Schema {
-	attrs := withID(destinationAttributes(), schema.StringAttribute{Required: true, Description: "The Destination's id."})
+	attrs := withID(destinationAttributes(), requiredID("The Destination's id."))
 	attrs["config"] = schema.DynamicAttribute{
 		Computed:    true,
 		Description: "The connector's settings as Hevo returns them, with credentials masked.",
@@ -103,7 +108,7 @@ func DestinationsDatasourceSchema() schema.Schema {
 func PipelineDatasourceSchema() schema.Schema {
 	return schema.Schema{
 		Description: "Reads one Pipeline: its settings, shaped as in the `hevo_pipeline` resource, and its state and health.",
-		Attributes:  withID(pipelineAttributes(), schema.StringAttribute{Required: true, Description: "The Pipeline's id."}),
+		Attributes:  withID(pipelineAttributes(), requiredID("The Pipeline's id.")),
 	}
 }
 
@@ -124,6 +129,7 @@ func PipelinesDatasourceSchema() schema.Schema {
 			"destination_id": schema.StringAttribute{
 				Optional:    true,
 				Description: "Keep only Pipelines that load into this Destination.",
+				Validators:  numericIDs(),
 			},
 			"pipelines": schema.ListNestedAttribute{
 				Computed:    true,
