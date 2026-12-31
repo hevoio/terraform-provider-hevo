@@ -49,7 +49,7 @@ resource "hevo_transformation_project" "marketing" {
 
 ### Optional
 
-- `project_subdirectory` (String) The folder of the repository that holds `dbt_project.yml`. Leave it out for the root.
+- `project_subdirectory` (String) The folder of the repository that holds `dbt_project.yml`. Leave it out for the root. Hevo checks the folder when a job runs, not when the project is created, so a missing folder fails the job's runs.
 
 ### Read-Only
 

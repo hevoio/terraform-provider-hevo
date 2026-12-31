@@ -40,6 +40,8 @@ All notable changes to this project are documented here. The format follows
   instead of 5 minutes: Hevo has finished the request. A create with no response, or a `502`,
   `503` or `504`, may still be finishing and keeps the 5-minute search.
 - A `429` waits at least 1 second before its retry (hevo-go-sdk).
+- Error messages that tell you to call a Hevo API, such as `POST /git-ssh-keys`, name the
+  Terraform resource or data source to use instead.
 
 ## [1.0.0] - 2026-11-05
 

@@ -48,8 +48,10 @@ func TransformationProjectResourceSchema() schema.Schema {
 				PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()},
 			},
 			"project_subdirectory": schema.StringAttribute{
-				Optional:    true,
-				Description: "The folder of the repository that holds `dbt_project.yml`. Leave it out for the root.",
+				Optional: true,
+				Description: "The folder of the repository that holds `dbt_project.yml`. Leave it out for the root. " +
+					"Hevo checks the folder when a job runs, not when the project is created, so a missing folder " +
+					"fails the job's runs.",
 			},
 			"repo_name": schema.StringAttribute{
 				Computed:      true,
